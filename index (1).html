@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pelancar Video Drama</title>
+<meta name="claude:search" content="Tulis atau tampal prompt drama, kemaskan dengan AI, salin, dan buka penjana video seperti Google Flow atau Kling AI. Pelancar prompt video bersuara.">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#f2f4f3;--ink:#10231f;--card:#fff;--acc:#0b6e5f;--on:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1d1a;--ink:#e8f3f0;--card:#17302b;--acc:#5fd0b8;--on:#0e1d1a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1d1a;--ink:#e8f3f0;--card:#17302b;--acc:#5fd0b8;--on:#0e1d1a}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}h1{font-size:1.6rem;margin:0 0 8px}h2{font-size:1.1rem;margin:20px 0 8px}
+textarea{width:100%;min-height:170px;padding:12px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+button,.go{font:600 1rem system-ui;padding:11px 16px;border-radius:8px;border:2px solid var(--acc);background:var(--acc);color:var(--on);margin:8px 6px 0 0;text-decoration:none;display:inline-block}
+.go{display:block;margin:0 0 10px;background:var(--card);color:var(--ink)}.go small{display:block;font-weight:400}
+</style>
+</head>
+<body>
+<main>
+<h1>Pelancar Video Drama</h1><p>Versi 2</p>
+<h2>Buat prompt dengan AI</h2>
+<input id="key" type="password" aria-label="API key Gemini" placeholder="Tampal API key Gemini (sekali sahaja)" style="font:inherit;width:100%;padding:10px">
+<textarea id="idea" aria-label="Idea cerita" placeholder="Idea cerita, contoh: ibu menunggu anak balik raya" style="min-height:80px;margin-top:8px"></textarea>
+<button id="gen">Buat 5 babak</button><p id="gs" role="status"></p><div id="sc"></div>
+<h2>Prompt dipilih</h2>
+<textarea id="p" aria-label="Prompt video" placeholder="Tampal prompt dari AI, atau tulis idea cerita anda"></textarea>
+<button id="copy">Salin prompt</button>
+<p id="s" role="status">Salin prompt, pilih laman di bawah, kemudian tampal di sana.</p>
+<h2>Pilih penjana video</h2>
+<div id="l"></div>
+<p>Kuota percuma dan syarat boleh berubah. Semak di laman masing-masing sebelum menjana.</p>
+<h2>Video saya</h2>
+<input type="file" id="f" accept="video/*" multiple aria-label="Pilih video yang dimuat turun">
+<p id="vs" role="status">Pilih video yang sudah dimuat turun. Simpan juga salinan asal dalam telefon.</p>
+<div id="v"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),say=t=>$('s').textContent=t;
+try{$('p').value=localStorage.getItem('p')||''}catch(e){}
+$('p').oninput=()=>{try{localStorage.setItem('p',$('p').value)}catch(e){}};
+async function copy(){const t=$('p').value.trim();if(!t){say('Tulis prompt dulu.');return}
+try{await navigator.clipboard.writeText(t);say('Prompt disalin. Tampal di laman penjana video.')}catch(e){$('p').select();say('Tekan lama pada teks, kemudian pilih Salin.')}}
+$('copy').onclick=copy;
+for(const[n,u,d]of[
+['Google Flow','https://labs.google/flow','50 kredit percuma sehari'],
+['Kling AI','https://kling.ai/','Ada pelan percuma, sesuai untuk watak manusia'],
+['Dreamina (CapCut)','https://dreamina.capcut.com/','Kredit percuma harian, jumlah ikut negara'],
+['PixVerse','https://app.pixverse.ai/','60 kredit daftar + 30 sehari, ada tera air'],
+['Google Vids','https://docs.google.com/videos/','Jana video dengan akaun Google, had boleh berbeza'],
+['Vidu','https://www.vidu.com/','Kredit log masuk harian, ada dialog'],
+['Hailuo AI','https://hailuoai.video/','Kredit percuma sekali sahaja, luput 3 hari'],
+['HeyGen','https://www.heygen.com/','Ada pelan percuma, presenter bercakap'],
+['Luma Dream Machine','https://lumalabs.ai/dream-machine','Ada pelan percuma, klip sinematik pendek']]){
+const a=document.createElement('a'),m=document.createElement('small');a.className='go';a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Buka '+n;m.textContent=d;a.append(m);a.onclick=()=>{if($('p').value.trim())copy()};$('l').append(a)}
+const vs=t=>$('vs').textContent=t;
+const db=new Promise((ok,no)=>{try{const q=indexedDB.open('drama',1);q.onupgradeneeded=()=>q.result.createObjectStore('v',{autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+async function tx(mode,fn){const d=await db;return new Promise((ok,no)=>{const t=d.transaction('v',mode),r=fn(t.objectStore('v'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+function card(file,key){
+const box=document.createElement('div'),n=document.createElement('p'),v=document.createElement('video'),b=document.createElement('button');
+n.textContent=file.name;v.controls=true;v.playsInline=true;v.preload='metadata';v.style.cssText='width:100%;max-height:420px';v.src=URL.createObjectURL(file);
+b.textContent='Padam';let sure=false;
+b.onclick=async()=>{if(!sure){sure=true;b.textContent='Tekan lagi untuk padam';return}try{if(key!==null)await tx('readwrite',s=>s.delete(key));URL.revokeObjectURL(v.src);box.remove()}catch(e){vs('Gagal memadam.')}};
+const k=document.createElement('button');k.textContent='Kongsi video';
+k.onclick=async()=>{const f=new File([file],file.name,{type:file.type||'video/mp4'});
+if(!navigator.canShare?.({files:[f]})){vs('Pelayar ini tidak menyokong kongsi. Guna fail asal di galeri.');return}
+try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')vs('Gagal berkongsi. Guna fail asal di galeri.')}};
+box.append(n,v,k,b);$('v').append(box)}
+(async()=>{try{const keys=await tx('readonly',s=>s.getAllKeys());for(const k of keys)card(await tx('readonly',s=>s.get(k)),k)}catch(e){vs('Simpanan tidak tersedia di sini. Video hanya kekal sehingga app ditutup.')}})();
+$('f').onchange=async()=>{for(const file of $('f').files){let key=null;try{key=await tx('readwrite',s=>s.add(file));vs('Video disimpan.')}catch(e){vs('Tidak dapat disimpan, mungkin ruang penuh. Simpan salinan asal.')}card(file,key)}$('f').value=''};
+</script>
+<script>
+(()=>{const q=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+q('key').value=get('gk');q('key').onchange=()=>put('gk',q('key').value.trim());
+function show(list){q('sc').replaceChildren(...list.map((t,i)=>{const d=document.createElement('div'),h=document.createElement('h2'),x=document.createElement('p'),b=document.createElement('button');
+h.textContent='Babak '+(i+1);x.textContent=t;b.textContent='Guna babak ini';b.onclick=()=>{q('p').value=t;q('p').dispatchEvent(new Event('input'));q('copy').click();q('p').scrollIntoView()};d.append(h,x,b);return d}))}
+try{show(JSON.parse(get('babak')||'[]'))}catch(e){}
+q('gen').onclick=async()=>{const key=q('key').value.trim(),idea=q('idea').value.trim(),say=t=>q('gs').textContent=t;
+if(!key||!idea){say('Isi API key dan idea cerita.');return}put('gk',key);q('gen').disabled=true;say('Sedang menulis…');
+const arahan='Anda penulis skrip drama pendek. Daripada idea di bawah, hasilkan 5 babak bersambung. Setiap babak ialah satu prompt video lengkap 8 saat, menegak, manusia sebenar (bukan 3D atau kartun): ulang penerangan watak yang sama sepenuhnya (nama, umur, rambut, pakaian), lokasi, lakonan, kamera, bunyi, dan satu baris dialog pendek dalam Bahasa Melayu. Setiap prompt berdiri sendiri. Balas tatasusunan JSON mengandungi 5 rentetan sahaja.\n\nIdea: '+idea;
+let err='';
+for(const m of ['gemini-3.8-flash','gemini-3.5-flash-lite']){
+try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:arahan}]}],generationConfig:{responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'STRING'}}}})});
+const j=await r.json();if(!r.ok)throw new Error(r.status===429?'Had percuma sudah habis, cuba kemudian.':j.error?.message||'Ralat '+r.status);
+const list=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));put('babak',JSON.stringify(list));show(list);say('Siap. Pilih satu babak.');err='';break}
+catch(e){err=e.message}}
+if(err)say('Gagal: '+err);q('gen').disabled=false}})();
+</script>
+</body>
+</html>
